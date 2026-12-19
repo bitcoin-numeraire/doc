@@ -90,6 +90,7 @@ const sidebars: SidebarsConfig = {
         "swissknife/usage/events",
         "swissknife/usage/accounts",
         "swissknife/usage/api-keys",
+        "swissknife/usage/developers",
       ],
     },
     "swissknife/architecture/index",

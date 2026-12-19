@@ -4,6 +4,9 @@ sidebar_position: 5
 image: /img/social.png
 ---
 
+You can [create and revoke keys in the Developers dashboard](./developers.mdx#connect-an-application)
+or use the API below.
+
 For automation, create API keys instead of using a sign-in JWT. Every key can use
 the ownership-scoped `/v1/me` surface for its account. Its `permissions` array grants only
 additional administrative endpoints, and each key can be revoked independently.
@@ -47,6 +50,8 @@ The available permission scopes are:
 | `write:btc_address` | Generate and delete on-chain Bitcoin addresses.     |
 | `read:api_key`      | List and read API keys.                             |
 | `write:api_key`     | Create and revoke API keys.                         |
+| `read:webhook`      | View subscriptions and delivery history across accounts. |
+| `write:webhook`     | Manage subscriptions, rotate secrets and queue tests or retries across accounts. |
 
 Present the key in the `Api-Key` header on each request:
 

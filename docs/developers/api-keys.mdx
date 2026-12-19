@@ -1,52 +1,49 @@
 ---
-title: API Keys
+title: API keys
 sidebar_position: 2
-image: /img/social.jpg
+image: /img/social.png
 ---
 
-Integrate all functionalities provided by Numeraire into your applications, with the [Numeraire API](https://api.numeraire.tech/docs) using API Keys.
+Use a separate API key for each integration so you can revoke one without
+interrupting the others. [Create a token](../swissknife/usage/developers.mdx#connect-an-application)
+in **Developers → API Keys**.
 
-API Keys are used to authenticate requests. They are generated in the [Dashboard](https://app.numeraire.tech) and can be used to access the API endpoints.
-When deploying your own Numeraire SwissKnife, you also have access to the API in the same way by connecting to your own instance.
-With the right permissions, you also access the API on behalf of other accounts as an admin, allowing you to behave as banking infrastructure for your users.
+## Check the key
 
-## Generate an API token
-
-1. Go to your [Settings](https://app.numeraire.tech/settings?tab=apikeys) on the API Keys tab.
-
-<div class="center-container" style={{ marginBottom: 20 }}>
-  <img
-    src="/img/article_images/developers/apikeys_overview.png"
-    alt="Numeraire SwissKnife"
-  />
-</div>
-
-2. Click on the `New` button.
-
-<div class="center-container" style={{ marginBottom: 20 }}>
-  <img
-    src="/img/article_images/developers/apikeys_new.png"
-    alt="Numeraire SwissKnife"
-  />
-</div>
-
-3. Fill in the form and select any additional administrative permissions you want to grant. The key can always use your ownership-scoped `/v1/me` routes; wallet operations require an explicit wallet ID in the request path.
-4. Once the token is generated, copy it and store it in a safe place. You will not be able to see it again!
-
-## Use your API token
-
-Once your API key is generated, you can pass the token in the `Api-Key` header of your requests.
+Set `SWISSKNIFE_URL` to your API origin, for example `https://api.numeraire.tech`
+for Numeraire or your own server's HTTPS URL. Supply `SWISSKNIFE_API_KEY`
+from your secret store. Send it in the `Api-Key` header.
 
 ```bash
-curl https://api.numeraire.tech/v1/me/wallets/YOUR_WALLET_ID/payments \
-  -H 'Api-Key: YOUR_API_KEY'
+curl --fail-with-body -sS "$SWISSKNIFE_URL/v1/me/wallets" \
+  -H "Api-Key: $SWISSKNIFE_API_KEY"
 ```
 
-:::tip
-Always send payload data in JSON format using the `Content-Type: application/json` header.
-:::
+Choose a wallet from the response and set `WALLET_ID` to its ID. This request
+lists the wallet’s outgoing payments.
 
-## BUIDL
+```bash
+curl --fail-with-body -sS "$SWISSKNIFE_URL/v1/me/wallets/$WALLET_ID/payments" \
+  -H "Api-Key: $SWISSKNIFE_API_KEY"
+```
 
-You are now ready to start building with Numeraire! Start integrating into your application, create a Wordpress plugin, register Lightning and Nostr Addresses
-for your users, etc. The possibilities are endless!
+An empty permissions list still gives the key access to the owning account's
+`/v1/me` operations, including sending payments. The wallet ID selects the
+target of a request. It does not limit what the key can access. Keep the key
+on your server and out of URLs, browser code and logs.
+
+For account-owned [webhooks](./webhooks.mdx), use the same key to manage the
+subscription. The receiver verifies deliveries with a separate signing secret.
+
+## Administrative access
+
+Only grant [administrative permissions](../swissknife/usage/api-keys.mdx)
+when the integration needs to work across accounts. For example,
+`read:webhook` lets an operator inspect webhook subscriptions and deliveries
+across the instance. It is unnecessary for your own wallets.
+
+## Replace a key
+
+Generate a second key, switch the integration to it, and check the wallet list
+again. Revoke the old key from **Actions → Revoke**. A request using a revoked
+key returns HTTP 401.

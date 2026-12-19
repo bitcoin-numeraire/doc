@@ -4,10 +4,12 @@ sidebar_position: 1
 image: /img/social.png
 ---
 
-Numeraire SwissKnife is a wallet and transaction orchestrator enabling easy integration of Bitcoin, Lightning and Nostr to any entity that wishes so without the complexities of above technologies.
+SwissKnife 0.4.0 lets you send and receive Bitcoin over Lightning and on-chain.
+Each account can own multiple wallets. Use the dashboard to manage wallets and
+payments, or connect your application through the REST API and signed webhooks.
 
-Running your own SwissKnife instance allows you to be self-sovereign, have full control over your funds and privacy and participate in the Bitcoin network in a trustless way. We highly recommend
-installing SwissKnife on your own hardware, either on your desktop, on a Raspberry Pi or on a server in the cloud. If you don't want to be bothered, you can use the [Numeraire Dashboard](https://app.numeraire.tech), which is essentially the SwissKnife ran as a service.
+Use the [hosted dashboard](https://app.numeraire.tech) or
+[run SwissKnife on your own server](./getting-started.mdx).
 
 <div class="center-container">
   <img src="/img/article_images/account/wallet_overview.png" alt="Numeraire SwissKnife" />
@@ -15,36 +17,17 @@ installing SwissKnife on your own hardware, either on your desktop, on a Raspber
 
 ## Features
 
-- [`Lightning Network`](https://github.com/lnurl/luds). Send and receive payments.
-- [`LNURL`](https://github.com/lnurl/luds) support, including [LUD-21 invoice verification](./usage/payments.mdx#lud-21-invoice-verification).
-- [`Lightning Address`](https://lightningaddress.com/). Deploy your own Lightning Address infrastructure. Like email, anyone can use identifiers (`username@your.domain`) to send and receive payments.
-- On-chain Bitcoin wallet. Address management, wallet sync and transaction preparation before broadcast (for self-hosted Core Lightning and LND).
-- Generate invoices.
-- Explicit accounts with authentication identities, preferences, and multiple asset-scoped wallets.
-- Internal ledger for instant payments on the same SwissKnife instance.
-- REST API.
-- Frequent contacts.
-- `JWKS` with automatic public key retrieval
-- Per-account local JWT authentication, activation/reset codes, and password changes.
-- `OAuth2` / `OIDC` authentication via OpenID Connect discovery (`auth_provider = "jwt" | "oauth2"`).
-- `RBAC`. Fine grained authorization.
-- Data availability through pagination and advanced search.
-- Advanced [Dashboard](https://github.com/bitcoin-numeraire/swissknife/tree/main/dashboard).
-- Runs in the cloud, on your desktop or on a Raspberry Pi (or similar).
-- [`Nostr`](https://github.com/nostr-protocol/nips/blob/master/05.md). NIP-05 and Zap support through your Lightning Address.
-- Account-owned API keys.
-- Provider-derived fee quotes with hard Lightning fee limits.
-- Durable account settlement events over SSE with live dashboard updates.
+- [Send and receive payments](./usage/payments.mdx) with Lightning invoices, Lightning Addresses, LNURL-pay and on-chain Bitcoin. Check routing fees and set a maximum fee before sending.
+- Transfer funds between wallets on the same instance using the internal ledger.
+- [Verify an LNURL-pay invoice](./usage/payments.mdx#lud-21-invoice-verification) with the verification URL returned by the payment callback.
+- [Manage accounts](./usage/accounts.mdx) with local usernames and passwords or OAuth2. Assign administrative permissions independently of wallet ownership.
+- [Connect an application](./usage/developers.mdx) with an API key and [receive signed webhooks](../developers/webhooks.mdx) for wallet events.
+- [Follow account activity](./usage/events.mdx) with server-sent events and resume the stream after a disconnect.
+- Use a Lightning Address for Nostr Zaps and NIP-05 verification.
 
 ## Liquidity Providers
 
-SwissKnife connects to self-hosted liquidity providers for both Lightning and on-chain Bitcoin. Core Lightning (CLN) and LND are each supported over gRPC and REST (`cln_grpc`, `cln_rest`, `lnd_grpc`, `lnd_rest`):
-
-- [`Core Lightning`](https://corelightning.org/) (via gRPC and REST):
-  - Non-custodial
-  - Run your own node
-  - Manage your own liquidity.
-- [`LND`](https://github.com/lightningnetwork/lnd) (via gRPC and REST):
-  - Non-custodial
-  - Run your own node
-  - Manage your own liquidity
+SwissKnife connects to **LND 0.22** or **Core Lightning 26.12.1** over gRPC
+or REST. Both nodes support Lightning and on-chain payments. See
+[Liquidity Providers](./configuration/liquidity-providers.mdx) for connection
+settings, including LND through Lightning Terminal 0.18.0.

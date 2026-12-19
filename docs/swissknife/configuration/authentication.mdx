@@ -4,7 +4,7 @@ sidebar_position: 3
 image: /img/social.png
 ---
 
-Numeraire SwissKnife supports multiple authentication methods:
+Use local credentials or OAuth2 for dashboard sign-in and API keys for integrations.
 
 ## JWT (`auth_provider = "jwt"`)
 
@@ -16,19 +16,17 @@ Administrators can create accounts and enable separate local logins through the 
 
 Signed-in users change their password with `POST /v1/auth/change-password`. Administrators can issue a reset code for another account, or disable its local login. Activation and reset codes expire after 30 minutes. Password changes, resets, and login disabling revoke that account's local JWT sessions; API keys retain their own lifecycle.
 
-:::note Upgrading from the previous local login
-The local credential format changed in 0.3.1. Installations upgrading from the earlier password-only login must set up new local credentials and sign in again with a username.
-:::
-
-See the configuration values for JWT [here](./index.mdx#authentication).
+See [authentication settings](./index.mdx#authentication) for the JWT configuration.
 
 ## OAuth2 (`auth_provider = "oauth2"`)
 
-OAuth2 authentication allows users to sign in with their OAuth2 provider. The `domain` and `audience` need to be set in the configuration file.
+Set `oauth2.domain` to your OpenID Connect issuer and `oauth2.audience` to
+your API audience. SwissKnife discovers the issuer and signing keys, then
+refreshes the keys at the configured `jwks_refresh_interval`.
 
-`oauth2.domain` is the OpenID provider issuer base URL. Numeraire SwissKnife resolves the JWKS URI and the canonical issuer from this base via OpenID Connect (OIDC) discovery (the scheme defaults to `https` when omitted), so it works with any OIDC-compliant provider, not just Auth0. It will then automatically fetch the JWK Set in intervals (`jwks_refresh_interval`) from the provider and validate the JWT, enabling key rotation.
-
-On the first authenticated request, the provider's `sub` is idempotently mapped to an account and that account's native-BTC wallet for the configured network is made available. Concurrent first requests resolve to the same account and wallet.
+On the first authenticated request, SwissKnife maps the provider's `sub` to
+an account and provides a BTC wallet for the configured network. Concurrent
+requests for the same identity use the same account and wallet.
 
 See the configuration values for OAuth2 [here](./index.mdx#authentication).
 

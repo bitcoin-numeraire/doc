@@ -4,73 +4,56 @@ sidebar_position: 2
 image: /img/social.png
 ---
 
-SwissKnife uses liquidity providers to send and receive payments. The current Core Lightning and LND adapters support both Lightning payments and on-chain Bitcoin, including deposit addresses, wallet synchronization, fee estimation, and transaction broadcast.
+SwissKnife 0.4.0 supports **LND 0.22** and **Core Lightning 26.12.1** over
+gRPC and REST. Both providers handle Lightning payments, on-chain deposits
+and withdrawals, fee estimates and wallet synchronization.
 
-SwissKnife uses the node as a liquidity provider. Wallet balances are independent of the funds on that node; backing and liquidity are the operator's responsibility, and switching nodes does not rewrite balances.
+## Connect a node
 
-:::tip
-The recommended way to get started with Numeraire SwissKnife is to connect a self-hosted node: **Core Lightning (CLN)** or **LND**.
-Both are supported over gRPC and REST, run fully non-custodially, and let you keep complete control of your node and liquidity.
-:::
+Set `ln_provider` to the transport you use. Follow the configuration link
+for the node address, credentials and fee settings.
 
-:::note
-Self-hosted **CLN** and **LND** providers include an integrated on-chain Bitcoin wallet (address management, wallet sync and
-transaction preparation before broadcast). The on-chain address script type is configured via the root-level `bitcoin_address_type`
-setting (`p2pkh`, `p2sh`, `p2wpkh` (default) or `p2tr`).
-:::
+| Node | gRPC | REST |
+| --- | --- | --- |
+| LND 0.22 | [`lnd_grpc`](./index.mdx#lnd-provider-grpc) | [`lnd_rest`](./index.mdx#lnd-provider-rest) |
+| Core Lightning 26.12.1 | [`cln_grpc`](./index.mdx#core-lightning-provider-grpc) | [`cln_rest`](./index.mdx#core-lightning-provider-rest) |
 
-Select the implementation and transport with `ln_provider`: `cln_grpc`, `cln_rest`, `lnd_grpc`, or `lnd_rest`. CLN Lightning payments use `xpay` and fee estimates use `getroutes`; the configured credentials must allow these RPCs.
-
-## Core Lightning
-
-[Core Lightning](https://corelightning.org/) is a non-custodial Lightning Network implementation built in C and Rust by Blockstream. It allows you to run your own node and manage your own liquidity.
-Core Lightning offers a gRPC and REST API, both supported.
-
-- Non-custodial
-- Run your own node
-- Manage your own liquidity
-
-### gRPC (`ln_provider = "cln_grpc"`)
-
-See the configuration values for Core Lightning gRPC [here](./index.mdx#core-lightning-provider-grpc).
-
-### REST (`ln_provider = "cln_rest"`)
-
-See the configuration values for Core Lightning REST [here](./index.mdx#core-lightning-provider-rest).
+Your node supplies liquidity for external payments. SwissKnife tracks each
+wallet's balance separately. As the operator, you manage the node's funds
+and channel liquidity.
 
 ## LND
 
-[The Lightning Network Daemon](https://github.com/lightningnetwork/lnd) (LND) - is a complete implementation of a Lightning Network node built in Go by Lightning Labs. It is the most popular Lightning Network implementation and is widely used in the Bitcoin ecosystem.
-LND offers a gRPC and REST API, both supported.
+Connect to a standalone [LND](https://github.com/lightningnetwork/lnd) node
+or the LND instance bundled with Lightning Terminal 0.18.0. Set
+`macaroon_path` to a binary or base64-encoded macaroon file.
 
-- Non-custodial
-- Run your own node
-- Manage your own liquidity
+For example, these settings connect SwissKnife to LND over gRPC. Use the
+hostname on your node's TLS certificate and paths accessible to SwissKnife.
 
-:::note
-The LND `macaroon_path` may point to either a raw binary macaroon or a base64-encoded macaroon file. The format is auto-detected.
-:::
+```toml
+ln_provider = "lnd_grpc"
 
-### gRPC (`ln_provider = "lnd_grpc"`)
+[lnd_grpc_config]
+endpoint = "https://lnd.example.com:10009"
+cert_path = "/certs/lnd/tls.cert"
+macaroon_path = "/certs/lnd/admin.macaroon"
+```
 
-See the configuration values for LND gRPC [here](./index.mdx#lnd-provider-grpc).
+An ordinary invoice stays pending until settlement is final. Only settled
+payment parts count toward the amount credited to the wallet.
 
-### REST (`ln_provider = "lnd_rest"`)
+## Core Lightning
 
-See the configuration values for LND REST [here](./index.mdx#lnd-provider-rest).
+[Core Lightning](https://corelightning.org/) uses client certificates for
+gRPC and a rune for REST. Allow `xpay` for Lightning payments and `getroutes`
+for fee estimates. The gRPC listener retrieves queued invoice updates when
+it reconnects.
 
-## Phoenixd
+## On-chain payments
 
-[phoenixd](https://github.com/ACINQ/phoenixd) is the server equivalent of the popular phoenix wallet for mobile. It is written in Kotlin Multiplatform and runs natively on Linux, MacOS (x86 and ARM), and Windows (WSL).
+Set `bitcoin_address_type` at the top level of the configuration file.
+The default is `p2wpkh`. The other options are `p2pkh`, `p2sh` and `p2tr`.
 
-Coming soon...
-
-## Lightspark
-
-[Lightspark](https://www.lightspark.com/) Connect is a software service that enables our customers to use the Lightning Network to send and receive payments. Through an easy interface, customers control their funds on Lightning. Lightspark cannot initiate customer transactions or move or control customer funds. Customers can move funds to a different service at any time.
-
-Coming soon...
-
-## Not finding your provider?
-
-If you want to use a different liquidity provider, please open a feature request on our [GitHub repository](https://github.com/bitcoin-numeraire/swissknife/issues).
+For Core Lightning gRPC withdrawals, SwissKnife sends the amount in satoshis
+and checks the destination and amount before signing.

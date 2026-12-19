@@ -4,9 +4,10 @@ sidebar_position: 1
 image: /img/social.png
 ---
 
-This guide walks through day-to-day operation of a self-hosted SwissKnife instance: signing in, checking your balance, receiving and sending payments over Lightning and on-chain Bitcoin, and automating everything with scoped API keys.
-
-Every operation described here is available both from the **Dashboard UI** and from the **REST API**. The full, always-up-to-date endpoint reference (request/response schemas, required permissions, and an interactive playground) lives at [api.numeraire.tech/docs](https://api.numeraire.tech/docs). When self-hosting, the same API is served by your own instance (default port `3000` for the all-in-one image), so substitute your instance URL for the examples below.
+Use the dashboard or REST API to manage wallets, receive and send payments,
+and connect applications. The [hosted API reference](https://api.numeraire.tech/docs)
+lists endpoints, required permissions and request examples. On a self-hosted
+instance, open `/docs` on your API server and use its URL in the examples below.
 
 :::tip
 The `/v1/me` endpoints are the main access point for an authenticated account. Account settings and API keys are account-scoped, while balances, invoices, payments, contacts, and Bitcoin addresses require an explicit wallet path: `/v1/me/wallets/{wallet_id}/...`.
@@ -101,6 +102,7 @@ preferences; changing wallets does not infer or silently fall back to the first 
 
 ## Where to go next
 
+- [Developers dashboard](./developers.mdx) for keys, webhook setup and delivery troubleshooting.
 - [Payments](./payments.mdx): receive, send, estimate fees, and manage on-chain addresses.
 - [Events](./events.mdx): subscribe to settlement notifications and handle reconnects.
 - [Account administration](./accounts.mdx): manage accounts and permissions.

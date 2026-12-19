@@ -4,35 +4,44 @@ sidebar_position: 1
 image: /img/social.png
 ---
 
-SwissKnife publishes three images for `linux/amd64` and `linux/arm64` on [Docker Hub](https://hub.docker.com/u/bitcoinnumeraire):
+SwissKnife 0.4.0 is available on [Docker Hub](https://hub.docker.com/u/bitcoinnumeraire)
+for `linux/amd64` and `linux/arm64`. Use the bundled image to run the API and
+dashboard in one container, or run the server and dashboard separately.
 
 | Image                                         | Contents                     | Port   |
 | --------------------------------------------- | ---------------------------- | ------ |
-| `bitcoinnumeraire/swissknife:0.3.3`           | Backend and static dashboard | `3000` |
-| `bitcoinnumeraire/swissknife-server:0.3.3`    | Backend only                 | `3000` |
-| `bitcoinnumeraire/swissknife-dashboard:0.3.3` | Standalone Next.js dashboard | `8080` |
-
-Pin a release tag or digest for deployment. Tags such as `0.3`, `0`, and `latest` can move when releases are published.
+| `bitcoinnumeraire/swissknife:0.4.0`           | Backend and static dashboard | `3000` |
+| `bitcoinnumeraire/swissknife-server:0.4.0`    | Backend only                 | `3000` |
+| `bitcoinnumeraire/swissknife-dashboard:0.4.0` | Standalone Next.js dashboard | `8080` |
 
 ## Configure before starting
 
-The backend requires a database, a reachable LND or CLN provider with its TLS credentials, and authentication configuration. It does not bundle a Lightning node. Use the [configuration guide](../configuration/index.mdx) to prepare a `swissknife.env` file and mount provider credentials at their configured paths.
+Create a `swissknife.env` file with your [database](../configuration/database.mdx),
+[Lightning node](../configuration/liquidity-providers.mdx) and
+[authentication](../configuration/authentication.mdx) settings. Use a reachable
+node address and mount its credentials at the paths in your configuration.
 
-For example, with the default SQLite path and credentials under `/certs`:
+For local accounts, set `SWISSKNIFE_JWT__SECRET` to a strong secret.
+For PostgreSQL, set `SWISSKNIFE_DATABASE__URL` to the connection string.
+
+## Run the bundled image
+
+For local sign-in or a self-hosted API, [build the dashboard with your own settings](#configure-the-dashboard-at-build-time) and use your image tag in the command below.
+
+This example uses SQLite. Create a `storage` directory for the database and
+place the node credentials in `certs`. The container reads them under `/certs`.
 
 ```bash
-mkdir -p storage certs
+mkdir -p storage
 docker run --env-file ./swissknife.env \
   --mount type=bind,src="$PWD/storage",dst=/storage \
   --mount type=bind,src="$PWD/certs",dst=/certs,readonly \
-  -p 3000:3000 bitcoinnumeraire/swissknife:0.3.3
+  -p 3000:3000 bitcoinnumeraire/swissknife:0.4.0
 ```
-
-Populate the credential directory and configure provider endpoints before running this command. Set a strong `SWISSKNIFE_JWT__SECRET` for the local JWT login, or configure OAuth2. For PostgreSQL, set `SWISSKNIFE_DATABASE__URL` and use the database's own persistent storage.
 
 ## Configure the dashboard at build time
 
-The published dashboard uses the checked-in Numeraire Auth0 production profile. For your own API or identity provider, edit `dashboard/.env.production` before [building from source](./source.mdx). Use `NEXT_PUBLIC_AUTH_METHOD=jwt` for the local account login, or `auth0` with your public Auth0 settings.
+The prebuilt dashboard connects to Numeraire’s hosted API and uses Auth0. For your own API or identity provider, edit `dashboard/.env.production` before [building from source](./source.mdx). Use `NEXT_PUBLIC_AUTH_METHOD=jwt` for the local account login, or `auth0` with your public Auth0 settings.
 
 Set `NEXT_PUBLIC_SERVER_URL` to the public API origin, or leave it empty for a same-origin bundle. These values are compiled into browser JavaScript; changing environment variables only on a running container does not reconfigure the dashboard. They must not contain private secrets.
 

@@ -60,12 +60,16 @@ Each registered Lightning Address is served over LNURL-pay at well-known, unauth
 - [`GET /.well-known/lnurlp/{username}`](https://api.numeraire.tech/docs#tag/lnurl/GET/.well-known/lnurlp/{username}) — returns the LNURL `payRequest` for the address.
 - [`GET /lnurlp/{username}/callback`](https://api.numeraire.tech/docs#tag/lnurl/GET/lnurlp/{username}/callback) — returns an invoice for the requested amount.
 
+The callback accepts amounts in millisatoshis from `minSendable` through
+`maxSendable`, inclusive. Check the values in the address's `payRequest`
+before requesting an invoice. SwissKnife rejects out-of-range amounts.
+
 Sender wallets use these endpoints when paying `username@your.domain`. Payment
 integrations can follow the same flow to generate invoices and verify their settlement.
 
 #### LUD-21 invoice verification
 
-From SwissKnife 0.3.3, the callback response includes a `verify` URL implementing
+The callback response includes a `verify` URL that implements
 [LUD-21](https://github.com/lnurl/luds/blob/luds/21.md). A payment integration can
 use this URL to check whether the invoice has settled without access to the
 recipient's Lightning node.
