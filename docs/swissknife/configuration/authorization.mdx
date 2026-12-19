@@ -29,11 +29,9 @@ subscription changes, secret rotation, tests and retries. The permissions are
 independent. Give operators both if they need to manage webhooks through
 [Instance resources](../usage/developers.mdx#manage-resources-across-accounts).
 
-New local bootstrap administrators receive both permissions. When upgrading,
-check existing local administrators' grants. A permissions update replaces
-the full list, so include the grants you want to keep. For OAuth2 deployments,
-grant the scopes in the identity provider. Existing API keys keep their
-original scopes.
+The first local administrator has both permissions. For other local accounts,
+set the permissions in the account directory. For OAuth2, grant the scopes
+through your identity provider. API keys have their own permission lists.
 
 ### Example
 

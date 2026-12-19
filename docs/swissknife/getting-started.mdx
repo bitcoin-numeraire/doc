@@ -4,23 +4,35 @@ sidebar_position: 2
 image: /img/social.png
 ---
 
+Use the [Numeraire dashboard](https://app.numeraire.tech) to manage your wallets
+on the hosted service. To run SwissKnife on your own server, start with a
+Lightning node and a database.
+
 ## Deployment
 
-In order to get started with Numeraire SwissKnife, you will need to install/deploy the software. You can find the deployment guide [here](./deployment/index.mdx).
+Choose [Docker](./deployment/docker.mdx) for a bundled API and dashboard,
+[Kubernetes](./deployment/kubernetes.mdx) for separate services, or
+[build from source](./deployment/source.mdx) to customize the dashboard.
 
 ## Configuration
 
-Once you have deployed Numeraire SwissKnife, you will need to configure it. You can find the configuration guide [here](./configuration/index.mdx).
-You can find the default configuration file [here](./configuration/default.mdx).
+1. [Connect LND 0.22 or Core Lightning 26.12.1](./configuration/liquidity-providers.mdx) over gRPC or REST.
+2. Choose [SQLite or PostgreSQL](./configuration/database.mdx). SQLite is the default.
+3. Configure [local sign-in or OAuth2](./configuration/authentication.mdx).
+4. Review the [default settings](./configuration/default.mdx) and supply your [configuration](./configuration/index.mdx) when starting the server.
 
 ## Usage
 
-Once you have deployed and configured Numeraire SwissKnife, you can start using it. You can find the usage guide [here](./usage/index.mdx).
+[Sign in and select a wallet](./usage/index.mdx), then
+[create an invoice](./usage/payments.mdx#lightning-invoices). To receive a
+notification when the invoice is paid, [set up a webhook](./usage/developers.mdx#get-notified-when-an-invoice-is-paid).
 
 ## Architecture
 
-If you'd like to know more about the software implementation and its integration in the Lightning Network, check our architecture docs [here](./architecture/index.mdx).
+See [Architecture](./architecture/index.mdx) for how SwissKnife records
+wallet balances, connects to a node and delivers settlement events.
 
 ## Troubleshooting
 
-If you encounter any issues, do not hesitate to [report it](https://github.com/bitcoin-numeraire/swissknife/issues) or [contact us](https://numeraire.tech/contact) directly. We are here to help you.
+[Report an issue](https://github.com/bitcoin-numeraire/swissknife/issues) or
+[contact Numeraire](https://numeraire.tech/contact).

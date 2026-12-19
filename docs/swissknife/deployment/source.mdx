@@ -4,7 +4,7 @@ sidebar_position: 3
 image: /img/social.png
 ---
 
-Build a release tag rather than an arbitrary `main` commit. The examples below target `v0.4.0`; tags and images become available when the release is published.
+Clone the SwissKnife repository and check out version 0.4.0.
 
 ```bash
 git clone https://github.com/bitcoin-numeraire/swissknife.git
@@ -14,19 +14,21 @@ git checkout v0.4.0
 
 ## Cargo
 
-Install the Rust toolchain pinned in `rust-toolchain.toml` and the Protocol Buffers compiler (`protoc`), then build:
+Install the Rust toolchain specified in `rust-toolchain.toml` and the Protocol Buffers compiler (`protoc`). Build the server with Cargo.
 
 ```bash
 cargo build --locked --release
 ```
 
-Configure the database, Lightning provider, and authentication before running `target/release/swissknife`. The process automatically applies pending migrations at startup. A backend-only source build has no dashboard assets; set `SWISSKNIFE_DASHBOARD_DIR=""` if no static export is installed.
+[Configure the database, Lightning node and authentication](../configuration/index.mdx)
+before running `target/release/swissknife`. To run the API on its own, set
+`SWISSKNIFE_DASHBOARD_DIR=""`.
 
 ## Docker
 
 Before building a dashboard, edit `dashboard/.env.production` with your public API URL and authentication settings. `NEXT_PUBLIC_*` values are compiled into the browser bundle; the checked-in profile targets Numeraire's hosted Auth0 deployment. For a bundled local-JWT setup, set `NEXT_PUBLIC_AUTH_METHOD=jwt` and leave `NEXT_PUBLIC_SERVER_URL` empty.
 
-The Makefile provides three build targets:
+Choose the Makefile target for your deployment.
 
 ```bash
 make build-docker            # Backend and static dashboard

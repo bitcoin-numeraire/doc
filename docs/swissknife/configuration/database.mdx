@@ -4,20 +4,19 @@ sidebar_position: 4
 image: /img/social.png
 ---
 
-Numeraire SwissKnife supports multiple SQL databases by using the powerful Rust ORM, [SeaORM](https://www.sea-ql.org/SeaORM/) under the hood.
+SwissKnife supports SQLite and PostgreSQL. Set `database.url` in the
+configuration file or use the `SWISSKNIFE_DATABASE__URL` environment variable.
 
-Numeraire SwissKnife supports PostgreSQL and SQLite. Both are tested, and SQLite is the default.
+## SQLite
 
-See the configuration values for the database [here](./index.mdx#database).
+SQLite is the default for a single SwissKnife instance. The database file
+is stored at `storage/swissknife.db`. In Docker, mount a persistent volume
+at `/storage` so the file survives container restarts.
 
-## Upgrading a local Docker Compose database
+## PostgreSQL
 
-The SwissKnife 0.4.0 development Compose file uses PostgreSQL 19. If your local
-volume contains PostgreSQL 18 data, back it up using the old image. Migrate
-with `pg_upgrade` or restore a logical dump into a fresh volume. Keep the
-original volume until you have verified the migration. This image change
-does not require SQLite users to switch databases.
+Use PostgreSQL when several SwissKnife instances share a database. Set
+`SWISSKNIFE_DATABASE__URL` to the PostgreSQL connection string. The local
+Docker Compose configuration uses PostgreSQL 19.
 
-## Not finding your preferred database?
-
-If you want to use a different SQL database, please open a feature request on our [GitHub repository](https://github.com/bitcoin-numeraire/swissknife/issues).
+See [database settings](./index.mdx#database) for connection limits and timeouts.

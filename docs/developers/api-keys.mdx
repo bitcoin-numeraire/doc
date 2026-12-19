@@ -5,8 +5,8 @@ image: /img/social.png
 ---
 
 Use a separate API key for each integration so you can revoke one without
-interrupting the others. On SwissKnife 0.4.0, open **Developers → API Keys**
-on your instance and follow the [token creation steps](../swissknife/usage/developers.mdx#connect-an-application).
+interrupting the others. [Create a token](../swissknife/usage/developers.mdx#connect-an-application)
+in **Developers → API Keys**.
 
 ## Check the key
 
@@ -19,8 +19,8 @@ curl --fail-with-body -sS "$SWISSKNIFE_URL/v1/me/wallets" \
   -H "Api-Key: $SWISSKNIFE_API_KEY"
 ```
 
-Choose a wallet from the response and set `WALLET_ID` to its ID. To list
-outgoing payments for that wallet, run
+Choose a wallet from the response and set `WALLET_ID` to its ID. This request
+lists the wallet’s outgoing payments.
 
 ```bash
 curl --fail-with-body -sS "$SWISSKNIFE_URL/v1/me/wallets/$WALLET_ID/payments" \

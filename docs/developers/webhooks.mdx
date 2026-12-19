@@ -4,10 +4,10 @@ sidebar_position: 3
 image: /img/social.png
 ---
 
-SwissKnife 0.4.0 can send a signed HTTP POST to your server when a wallet
-event occurs. Each subscription selects one wallet, a public HTTPS URL and
-one or more event types. It starts with new events. Use the REST API to
-retrieve earlier transactions.
+SwissKnife sends a signed HTTP POST to your server when a wallet event
+occurs. Each subscription covers one wallet, one public HTTPS endpoint
+and one or more event types. Delivery starts when you create the subscription.
+Use the REST API to retrieve earlier transactions.
 
 | Subscribe to | When SwissKnife sends it |
 | --- | --- |
@@ -133,7 +133,7 @@ For the following calls, append each path to `$hooks/$WEBHOOK_ID`. Set
 | --- | --- |
 | `GET /deliveries/{delivery_id}` | Inspect the payload, outcome and attempt count. |
 | `POST /deliveries/{delivery_id}/retry` | Queue a completed delivery again when eligible. |
-| `POST /rotate-secret` | Return a new one-time signing secret for future attempts. |
+| `POST /rotate-secret` | Rotate the signing secret. The response shows the new secret once. |
 | `PUT` on the subscription | Send `{"active":false}` to disable or `{"active":true}` to enable. |
 
 Manual retries use the current destination and secret, keep the original

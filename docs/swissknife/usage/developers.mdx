@@ -4,13 +4,13 @@ sidebar_position: 6
 image: /img/social.png
 ---
 
-In SwissKnife 0.4.0, open **Developers** to manage API keys and webhooks. Use an
-API key when your application calls SwissKnife. Use a webhook when you want
-SwissKnife to notify your server about a wallet event.
+Open **Developers** to create API keys and manage webhooks. An API key
+lets your application call SwissKnife. A webhook lets SwissKnife notify
+your application when a wallet event occurs.
 
-**My resources** shows your account's keys and webhooks, even if you're an
-administrator. **Instance resources** appears for tabs where you have the
-corresponding read permission. Check the selected scope before making changes.
+**My resources** lists your own keys and webhooks. Administrators with the
+appropriate read permission can switch to **Instance resources** to view
+keys or webhooks across accounts.
 
 ## Connect an application
 
@@ -19,7 +19,7 @@ corresponding read permission. Check the selected scope before making changes.
 3. Select **Generate token**. Copy the token to your application's secret store
    before closing the dialog. SwissKnife shows it only once.
 4. [Check the key](../../developers/api-keys.mdx#check-the-key) against your
-   account and choose the wallet ID your application will use.
+   account and choose a wallet for your application.
 
 An account key can reach all the account's wallets through `/v1/me`. Picking a
 wallet in the dashboard does not restrict the key to that wallet. Open **Scopes**

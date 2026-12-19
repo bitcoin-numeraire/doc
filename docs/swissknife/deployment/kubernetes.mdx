@@ -4,22 +4,21 @@ sidebar_position: 2
 image: /img/social.png
 ---
 
-## Helm charts
+The [Numeraire Helm charts](https://github.com/bitcoin-numeraire/k8s-infra)
+run the SwissKnife API and dashboard as separate deployments.
 
-You can find an example helm charts on our [GitHub repository](https://github.com/bitcoin-numeraire/k8s-infra).
-For maximum flexibility, we recommend you to fork the repository and modify the charts to suit your needs. The repo contains a full infrastructure, including a Bitcoin node,
-a Lightning node (Core Lightning), a Postgres database, monitoring, networking and the SwissKnife application.
-
-- The [`dashboard`](https://github.com/bitcoin-numeraire/k8s-infra/tree/main/charts/dashboard) chart is used to deploy the SwissKnife Dashboard NextJS application.
-- The [`swissknife`](https://github.com/bitcoin-numeraire/k8s-infra/tree/main/charts/swissknife) chart is used to deploy the SwissKnife Backend Rust application.
-
-:::note
-Kubernetes uses the separated images, not the all-in-one bundle:
-
-- The `swissknife` chart deploys the API-only `bitcoinnumeraire/swissknife-server` image on port `3000`.
-- The `dashboard` chart deploys the standalone `bitcoinnumeraire/swissknife-dashboard` Next.js image on port `8080`.
-  :::
+| Chart | Image | Port |
+| --- | --- | --- |
+| [swissknife](https://github.com/bitcoin-numeraire/k8s-infra/tree/main/charts/swissknife) | `bitcoinnumeraire/swissknife-server:0.4.0` | `3000` |
+| [dashboard](https://github.com/bitcoin-numeraire/k8s-infra/tree/main/charts/dashboard) | `bitcoinnumeraire/swissknife-dashboard:0.4.0` | `8080` |
 
 ## Deployment configuration
 
-Use matching immutable backend and dashboard image tags, and set the charts' `version` and `appVersion` for the release. Dashboard public configuration is built into the image; pod environment variables alone do not change browser settings. See [Docker configuration](./docker.mdx#configure-the-dashboard-at-build-time) before building your own dashboard.
+Configure the API with its database connection and [Lightning provider](../configuration/liquidity-providers.mdx).
+The [litd chart](https://github.com/bitcoin-numeraire/k8s-infra/tree/main/charts/litd)
+runs Lightning Terminal with integrated LND. The
+[lightningd chart](https://github.com/bitcoin-numeraire/k8s-infra/tree/main/charts/lightningd)
+runs Core Lightning.
+
+The dashboard uses the API URL and authentication settings compiled into the
+image. For a self-hosted API, [configure the dashboard at build time](./docker.mdx#configure-the-dashboard-at-build-time).

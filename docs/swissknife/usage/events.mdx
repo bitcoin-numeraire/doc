@@ -63,7 +63,7 @@ Each event is committed with its resource and balance update. Its snapshot
 describes that transition; fetch the REST resource when you need its latest state.
 
 An on-chain deposit keeps the same invoice ID as it moves from `invoice.pending`
-to `invoice.paid`. LND reports unconfirmed deposits. CLN currently discovers
+to `invoice.paid`. LND reports unconfirmed deposits. CLN discovers
 deposits after confirmation, so its first notification is `invoice.paid`.
 
 ## Reconnect and replay
