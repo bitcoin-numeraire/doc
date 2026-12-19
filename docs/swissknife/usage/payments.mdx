@@ -60,6 +60,10 @@ Each registered Lightning Address is served over LNURL-pay at well-known, unauth
 - [`GET /.well-known/lnurlp/{username}`](https://api.numeraire.tech/docs#tag/lnurl/GET/.well-known/lnurlp/{username}) — returns the LNURL `payRequest` for the address.
 - [`GET /lnurlp/{username}/callback`](https://api.numeraire.tech/docs#tag/lnurl/GET/lnurlp/{username}/callback) — returns an invoice for the requested amount.
 
+The callback accepts amounts in millisatoshis from `minSendable` through
+`maxSendable`, inclusive. Check the values in the address's `payRequest`
+before requesting an invoice. SwissKnife rejects out-of-range amounts.
+
 Sender wallets use these endpoints when paying `username@your.domain`. Payment
 integrations can follow the same flow to generate invoices and verify their settlement.
 
@@ -150,7 +154,7 @@ An HTTP success response can contain a pending payment. If a Lightning send or o
 ### Trying a failed payment again
 
 After a payment reaches `Failed`, an administrator can delete its record from
-the administrative transaction table or with `DELETE /v1/payments/{id}`
+the [administrative transaction table](./accounts.mdx#review-transaction-history-before-deletion) or with `DELETE /v1/payments/{id}`
 (`write:transaction` permission), then submit another payment through the normal
 send flow. Use an invoice that is still valid, or request a new one. Pending
 payments cannot be deleted; wait for their outcome before trying again.

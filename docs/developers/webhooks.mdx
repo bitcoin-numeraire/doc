@@ -1,14 +1,146 @@
 ---
 title: Webhooks
 sidebar_position: 3
-image: /img/social.jpg
+image: /img/social.png
 ---
 
-:::note Roadmap — not yet available
-Webhooks are **not available** in the current release. This page describes a planned capability and is published for reference only. The REST API does not currently expose any webhook endpoints. Until webhooks ship, poll the [REST API](https://api.numeraire.tech/docs) to retrieve updates.
-:::
+SwissKnife 0.4.0 can send a signed HTTP POST to your server when a wallet
+event occurs. Each subscription selects one wallet, a public HTTPS URL and
+one or more event types. It starts with new events. Use the REST API to
+retrieve earlier transactions.
 
-Webhooks are a way for an app to provide other applications with real-time information. A webhook delivers data to other applications as it happens, meaning you get data immediately.
-Unlike typical APIs where you would need to poll for data very frequently in order to get it real-time. This makes webhooks much more efficient for both provider and consumer.
+| Subscribe to | When SwissKnife sends it |
+| --- | --- |
+| `invoice.pending` | The node reports an unconfirmed on-chain deposit. |
+| `invoice.paid` | The wallet receives credit for an invoice or deposit. |
+| `payment.settled` | An outgoing payment settles. |
+| `payment.failed` | An outgoing payment is marked failed. |
 
-When this feature becomes available, it will be documented here with the supported events and payloads.
+For a checkout, subscribe to `invoice.paid`. Match the wallet, invoice ID
+and credited amount to the order before fulfilling it. A pending deposit
+does not count as payment.
+
+## Create a subscription
+
+Use the [Developers dashboard](../swissknife/usage/developers.mdx#get-notified-when-an-invoice-is-paid)
+or the API. For the API, [set your API origin, key and wallet ID](./api-keys.mdx#check-the-key).
+Replace the example URL with your endpoint. It must resolve to public addresses
+and accept HTTPS directly. SwissKnife rejects URLs with credentials or fragments
+and does not follow redirects.
+
+```bash
+hooks="$SWISSKNIFE_URL/v1/me/wallets/$WALLET_ID/webhooks"
+
+curl --fail-with-body -sS "$hooks" \
+  -H "Api-Key: $SWISSKNIFE_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://merchant.example/hooks/swissknife","event_types":["invoice.paid"]}'
+```
+
+Keep the response private. Save `id` as `WEBHOOK_ID` and store the one-time
+`signing_secret` in your receiver's secret store. The API key authenticates
+your calls to SwissKnife. The signing secret authenticates incoming deliveries.
+Use a distinct receiver path per subscription so your server can select the
+right secret before reading the payload.
+
+## Verify the request
+
+Keep the original request body as bytes. Parsing and re-encoding JSON can
+change whitespace or key order and break verification.
+
+| Header | Meaning |
+| --- | --- |
+| `X-SwissKnife-Timestamp` | Attempt time in Unix seconds, used in the signature. |
+| `X-SwissKnife-Signature` | `v1=` followed by the hexadecimal HMAC-SHA256 digest. |
+| `X-SwissKnife-Delivery` | Stable delivery ID shared by retries of this delivery. |
+| `X-SwissKnife-Event` | Event type, also present as `type` in the signed body. |
+
+Decode the signing secret from base64url. Compute the HMAC over the timestamp
+as text, one literal period and the raw body bytes. Compare the digests in
+constant time. This Node.js example accepts a five-minute clock difference.
+Choose a tolerance appropriate for your receiver and keep its clock synchronized.
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+export function verifyWebhook(rawBody, headers, secret, now = Date.now()) {
+  // rawBody is a Buffer. Node's IncomingMessage lowercases header names.
+  const timestamp = headers['x-swissknife-timestamp']
+  const signature = headers['x-swissknife-signature']
+  if (typeof timestamp !== 'string' || !/^\d+$/.test(timestamp)) return false
+  if (typeof signature !== 'string' || !/^v1=[0-9a-f]{64}$/.test(signature)) return false
+  if (Math.abs(Math.floor(now / 1000) - Number(timestamp)) > 300) return false
+  if (!secret) throw new Error('Missing webhook signing secret')
+
+  const expected = createHmac('sha256', Buffer.from(secret, 'base64url'))
+    .update(timestamp + '.')
+    .update(rawBody)
+    .digest()
+  return timingSafeEqual(expected, Buffer.from(signature.slice(3), 'hex'))
+}
+```
+
+Reject invalid signatures before processing the event. The signature covers
+the timestamp and body. Use the verified body's `type`, `wallet_id` and `id`
+for business decisions. Record the delivery ID to recognize retries and make
+the business action idempotent using the signed event or invoice ID. Delivery
+order is not guaranteed.
+
+## Send a test
+
+After configuring the signing secret, request a test and inspect the delivery
+history. HTTP 202 means SwissKnife queued the test. Look for `Delivered` in
+the history to confirm the receiver accepted it. Tests go only to this
+subscription and never change a balance.
+
+```bash
+curl --fail-with-body -sS -X POST "$hooks/$WEBHOOK_ID/test" \
+  -H "Api-Key: $SWISSKNIFE_API_KEY"
+
+curl --fail-with-body -sS "$hooks/$WEBHOOK_ID/deliveries" \
+  -H "Api-Key: $SWISSKNIFE_API_KEY"
+```
+
+Your receiver should see a signed body like this one.
+
+```json
+{
+  "id": "c35c733a-d32b-466f-8e43-10ee7e4bae95",
+  "type": "webhook.test",
+  "wallet_id": "f5414467-3e4d-45c2-bfc6-c8f0feacb615",
+  "created_at": "2026-12-19T12:00:00Z",
+  "data": { "message": "This is a SwissKnife test webhook." }
+}
+```
+
+Wallet events also include `resource_id`, the invoice or payment ID. Their
+`data` contains the public snapshot at the time of the event. Fetch the REST
+resource for its current state. The body's `id` identifies the event, while the
+delivery history's `id` identifies a delivery to this particular subscription.
+
+## Acknowledge and retry
+
+Return HTTP 2xx once the event is durably recorded, including when you recognize
+a duplicate. Queue slow work separately. SwissKnife limits the request to ten
+seconds. Network failures, HTTP 408, 409, 425, 429 and 5xx responses trigger
+automatic retries with delays that increase from one minute to one hour.
+Other non-2xx responses stop automatic delivery.
+
+For the following calls, append each path to `$hooks/$WEBHOOK_ID`. Set
+`delivery_id` to the delivery record's ID.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /deliveries/{delivery_id}` | Inspect the payload, outcome and attempt count. |
+| `POST /deliveries/{delivery_id}/retry` | Queue a completed delivery again when eligible. |
+| `POST /rotate-secret` | Return a new one-time signing secret for future attempts. |
+| `PUT` on the subscription | Send `{"active":false}` to disable or `{"active":true}` to enable. |
+
+Manual retries use the current destination and secret, keep the original
+payload and delivery ID, and share the eight-attempt limit. See
+[Resolve a failed delivery](../swissknife/usage/developers.mdx#resolve-a-failed-delivery)
+for the dashboard workflow.
+
+To list subscriptions across your own wallets, use `GET /v1/me/webhooks`.
+Instance-wide management uses `/v1/webhooks` with separate
+[administrative permissions](../swissknife/configuration/authorization.mdx#webhook-administration).

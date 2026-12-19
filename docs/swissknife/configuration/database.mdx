@@ -10,6 +10,14 @@ Numeraire SwissKnife supports PostgreSQL and SQLite. Both are tested, and SQLite
 
 See the configuration values for the database [here](./index.mdx#database).
 
+## Upgrading a local Docker Compose database
+
+The SwissKnife 0.4.0 development Compose file uses PostgreSQL 19. If your local
+volume contains PostgreSQL 18 data, back it up using the old image. Migrate
+with `pg_upgrade` or restore a logical dump into a fresh volume. Keep the
+original volume until you have verified the migration. This image change
+does not require SQLite users to switch databases.
+
 ## Not finding your preferred database?
 
 If you want to use a different SQL database, please open a feature request on our [GitHub repository](https://github.com/bitcoin-numeraire/swissknife/issues).

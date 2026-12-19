@@ -22,6 +22,24 @@ requests.
 Account aggregates include the same lightweight wallet records used by the dashboard account and
 wallet selectors. Full wallet resources remain behind wallet-by-ID endpoints.
 
+## Review transaction history before deletion
+
+In the administrative **Transactions** view, filter by account or wallet and
+review the matching records. **Clean failed and expired transactions** targets
+failed payments and expired invoices within the active filters, across pages.
+Without filters, cleanup can cover every wallet. For specific rows, select
+them and use **Delete selected**.
+
+Check the affected accounts, wallets, statuses and counts in the confirmation.
+The dashboard sends the reviewed IDs and statuses together. A payment that
+settles after the review is excluded from cleanup. Pending payments and
+operator adjustments are protected. If the result is partial,
+refresh the list and review the remaining rows.
+
+:::warning
+Deleting settled history changes reported totals. It does not reverse a transfer.
+:::
+
 ## Local logins
 
 For deployments using `auth_provider = "jwt"`, the dashboard Account directory provides local

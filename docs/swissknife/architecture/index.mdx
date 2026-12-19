@@ -60,7 +60,7 @@ Every domain is structured the same way, which makes the codebase predictable. T
   `infra`).
 - **`entities`** — the domain types.
 
-The domains in v0.3.3 are:
+The domains in v0.4.0 are:
 
 | Domain       | Responsibility                                                                                                     |
 | ------------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -74,7 +74,7 @@ The domains in v0.3.3 are:
 | `asset`      | Asset catalog entries such as native BTC on a specific Bitcoin network.                                            |
 | `wallet`     | Asset-scoped wallets and balances owned by accounts.                                                               |
 | `system`     | Health probes, first-run setup state, and node configuration.                                                      |
-| `event`      | Records domain events (e.g. settled invoices) for projections and reconciliation.                                  |
+| `event`      | Records wallet events for SSE, webhook delivery and reconciliation.                                                |
 
 ## The liquidity provider abstraction
 
@@ -164,10 +164,10 @@ key's own permission array. The initial Admin account is granted all permissions
 
 ## The HTTP server and event listener
 
-SwissKnife starts its HTTP server, node event listener, and client-event retention worker from `main`:
+SwissKnife starts its HTTP server, node event listener, webhook worker and client-event retention worker from `main`.
 
 1. **The Axum HTTP server** exposes the versioned REST API (`/v1/invoices`, `/v1/payments`,
-   `/v1/wallets`, `/v1/me`, `/v1/auth`, `/v1/api-keys`, `/v1/lightning-addresses`,
+   `/v1/wallets`, `/v1/me`, `/v1/auth`, `/v1/api-keys`, `/v1/webhooks`, `/v1/lightning-addresses`,
    `/v1/bitcoin/addresses`, `/v1/system`), the public LNURL and `.well-known` routes, and the
    interactive API docs at `/docs`. When the all-in-one bundle is used, the server also serves the
    dashboard's static assets as a fallback route. The router is wrapped with tracing, request
@@ -177,6 +177,12 @@ SwissKnife starts its HTTP server, node event listener, and client-event retenti
    WebSocket, depending on the provider) and ingests settled invoices, payments, and on-chain
    deposits into the database. It is supervised: if the connection drops it reconnects with
    exponential backoff and re-syncs, so it never silently stops ingesting events.
+
+3. **The webhook worker** reads committed wallet events, creates a delivery per
+   matching subscription and claims due attempts with a database lease.
+   HTTPS requests run outside the wallet transaction. A failed receiver can
+   delay notifications without blocking settlement. Receivers should
+   [verify signatures and handle retries](../../developers/webhooks.mdx).
 
 The startup order is deliberate. The listener starts **first** and performs an initial invoice and
 payment sync, so the local state is reconciled with the node before the HTTP server begins

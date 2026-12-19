@@ -17,6 +17,24 @@ Permissions are a list of strings such as `read:account`, `write:account`, `read
 - For local JWT, permissions are stored on the account. The initial account receives all permissions, and an admin can replace another local account's grants through `PUT /v1/accounts/{id}/permissions`.
 - API keys always retain the account-scoped `/v1/me` baseline. Their stored permission subset adds administrative routes and can be revoked independently.
 
+### Webhook administration
+
+Wallet owners manage subscriptions under `/v1/me/wallets/{wallet_id}/webhooks`
+without administrative permissions. `GET /v1/me/webhooks` lists their own
+subscriptions across wallets.
+
+For the instance-wide `/v1/webhooks` API, `read:webhook` grants access to
+subscriptions, delivery history and retained payloads. `write:webhook` grants
+subscription changes, secret rotation, tests and retries. The permissions are
+independent. Give operators both if they need to manage webhooks through
+[Instance resources](../usage/developers.mdx#manage-resources-across-accounts).
+
+New local bootstrap administrators receive both permissions. When upgrading,
+check existing local administrators' grants. A permissions update replaces
+the full list, so include the grants you want to keep. For OAuth2 deployments,
+grant the scopes in the identity provider. Existing API keys keep their
+original scopes.
+
 ### Example
 
 ```json

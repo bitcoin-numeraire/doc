@@ -8,8 +8,11 @@ Events notify an application when an invoice or payment changes state. The
 dashboard uses them to refresh balances and transaction history without polling
 for settlement. REST remains the source of truth for the current state.
 
-SwissKnife currently delivers events through **server-sent events (SSE)**.
-Webhook delivery is planned.
+Use **server-sent events (SSE)** to follow all your wallets over one open
+connection. Use [signed webhooks](../../developers/webhooks.mdx) to send
+selected events for a single wallet to a public HTTPS endpoint. Both use
+the same committed wallet events. SSE supports replay from a cursor, while
+a new webhook starts with events created after subscription.
 
 ## Subscribe over SSE
 

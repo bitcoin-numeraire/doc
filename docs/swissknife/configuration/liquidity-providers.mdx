@@ -21,6 +21,18 @@ setting (`p2pkh`, `p2sh`, `p2wpkh` (default) or `p2tr`).
 
 Select the implementation and transport with `ln_provider`: `cln_grpc`, `cln_rest`, `lnd_grpc`, or `lnd_rest`. CLN Lightning payments use `xpay` and fee estimates use `getroutes`; the configured credentials must allow these RPCs.
 
+## Choosing a node version
+
+Deploy SwissKnife 0.4.0 before upgrading to LND 0.22, including when using
+the LND bundled with Lightning Terminal v0.18.0. An ordinary invoice can
+include pending duplicate payment parts even after settlement. SwissKnife
+waits for final settlement and credits only settled parts.
+
+Use Core Lightning v26.12.1 for the CLN gRPC adapter. SwissKnife sends
+on-chain withdrawal amounts to `txprepare` in satoshis and checks the
+destination and exact amount before signing. The gRPC invoice listener
+also replays queued updates after an interruption.
+
 ## Core Lightning
 
 [Core Lightning](https://corelightning.org/) is a non-custodial Lightning Network implementation built in C and Rust by Blockstream. It allows you to run your own node and manage your own liquidity.

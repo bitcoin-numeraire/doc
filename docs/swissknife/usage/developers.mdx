@@ -1,0 +1,80 @@
+---
+title: Developers dashboard
+sidebar_position: 6
+image: /img/social.png
+---
+
+In SwissKnife 0.4.0, open **Developers** to manage API keys and webhooks. Use an
+API key when your application calls SwissKnife. Use a webhook when you want
+SwissKnife to notify your server about a wallet event.
+
+**My resources** shows your account's keys and webhooks, even if you're an
+administrator. **Instance resources** appears for tabs where you have the
+corresponding read permission. Check the selected scope before making changes.
+
+## Connect an application
+
+1. In **Developers → API Keys**, choose **My resources** and select **New**.
+2. Give the token a recognizable name and choose an expiration if needed.
+3. Select **Generate token**. Copy the token to your application's secret store
+   before closing the dialog. SwissKnife shows it only once.
+4. [Check the key](../../developers/api-keys.mdx#check-the-key) against your
+   account and choose the wallet ID your application will use.
+
+An account key can reach all the account's wallets through `/v1/me`. Picking a
+wallet in the dashboard does not restrict the key to that wallet. Open **Scopes**
+to review access. To retire a key, select **Actions → Revoke** and confirm.
+Changing your password leaves API keys active.
+
+## Get notified when an invoice is paid
+
+1. Prepare a [public HTTPS receiver](../../developers/webhooks.mdx) that can
+   verify signed requests.
+2. Open **Developers → Webhooks → My resources** and select **Create webhook**.
+3. Check the wallet, enter the destination URL, select `invoice.paid` and
+   select **Create webhook**.
+4. Save the signing secret in your receiver's secret store. Confirm **I have
+   saved this secret securely** and select **Done**.
+5. Configure the receiver with that secret, then select **Send test event** and
+   confirm. Open **Delivery details** to check the outcome.
+
+A test sends `webhook.test` only to this subscription. It does not move funds
+or create an invoice. The previous test must finish before you send another,
+and each subscription allows one test per minute.
+
+## Resolve a failed delivery
+
+Open the subscription and select the event in its history. Check the **Signed
+payload**, delivery ID, last HTTP status or error, and attempt count. Search
+your receiver logs for the delivery ID to see whether it handled the request.
+
+| What you see | What to do |
+| --- | --- |
+| A retry is scheduled | Fix the receiver and let SwissKnife try again. |
+| The receiver returned a permanent error | Check the URL and signing secret. Once fixed, select **Retry delivery** if available. |
+| All eight attempts were used | Fetch the current invoice or payment through the API and reconcile it in your application. |
+| The signing secret was lost | Select **Rotate secret**, save the new secret, update the receiver and send a test. |
+
+Manual retries keep the same delivery ID and use the remaining attempts.
+They use the current URL and signing secret. An attempt already in flight may
+still use the previous settings.
+
+**Disable** stops queued retries and skips events while disabled. An in-flight
+request can still complete. **Enable** resumes with new events. Reconcile the
+gap through the REST API if you need the events you missed.
+
+Delivery history follows the server's event retention policy. Deleting a
+webhook removes its history. Disable the webhook instead if you need to
+inspect recent deliveries.
+
+## Manage resources across accounts
+
+In **Instance resources**, check the account and wallet before editing a
+webhook. A subscription stays attached to its original wallet. To switch
+wallets, create a new subscription and retire the old one.
+
+The dashboard checks access separately for each tab. Viewing webhooks requires
+`read:webhook` and changing them requires `write:webhook`. The API Keys tab
+uses `read:api_key` and `write:api_key`. See
+[Authorization](../configuration/authorization.mdx#webhook-administration)
+for how to grant access.
